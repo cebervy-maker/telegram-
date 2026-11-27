@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Telegram Fake">
+<title>Telegram Fake</title>
+<style>
+:root{--blue:#248bd2;--blue2:#3390ec;--bg:#fff;--soft:#f1f3f5;--line:#e8eaed;--text:#17212b;--muted:#8b969f;--out:#e1ffc7;--in:#fff;--chatbg:#dce7ed}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;color:var(--text);background:#eef1f4}button,input,textarea{font:inherit}button{cursor:pointer;border:0}
+#app{width:100%;max-width:520px;height:100dvh;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.status{height:env(safe-area-inset-top);min-height:0;background:white}
+.topbar{height:52px;display:flex;align-items:center;padding:0 14px;gap:12px;border-bottom:1px solid var(--line);flex-shrink:0}
+.topbar h1{font-size:20px;font-weight:650;margin:0;flex:1}.top-action{background:none;color:var(--blue);font-size:23px;padding:4px 5px}
+.searchwrap{padding:8px 12px;border-bottom:1px solid var(--line)}.searchbox{height:36px;border-radius:10px;background:#f1f2f4;display:flex;align-items:center;padding:0 11px;gap:8px;color:#8b969f}.searchbox input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:16px}
+.tabs{height:58px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;flex-shrink:0;background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.tab{background:none;color:#929ca5;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:62px}.tab .ico{font-size:22px;line-height:23px}.tab.active{color:var(--blue)}
+.screen{flex:1;min-height:0;overflow:auto}.chat-list{padding-bottom:8px}
+.row{display:flex;align-items:center;padding:10px 13px;gap:11px;min-height:72px;border-bottom:1px solid #f0f1f2;cursor:pointer}.avatar{width:52px;height:52px;border-radius:50%;background:#d7e9f8;display:flex;align-items:center;justify-content:center;font-size:25px;overflow:hidden;flex-shrink:0;color:#fff}.avatar img{width:100%;height:100%;object-fit:cover}.rowbody{min-width:0;flex:1}.rowtop{display:flex;align-items:center;gap:6px}.rowname{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.rowtime{font-size:12px;color:var(--muted)}.rowpreview{font-size:14px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.badge{background:#aeb7bf;color:white;border-radius:12px;min-width:20px;height:20px;padding:0 6px;font-size:11px;display:grid;place-items:center}
+.fab{position:absolute;right:18px;bottom:78px;width:54px;height:54px;border-radius:50%;background:var(--blue2);color:#fff;font-size:29px;box-shadow:0 3px 12px #0003}
+.empty{text-align:center;color:var(--muted);padding:65px 25px;line-height:1.5}.empty .plane{font-size:48px;margin-bottom:12px}
+.page-title{font-size:18px;font-weight:650;padding:16px}.setting-row{padding:15px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px;font-size:16px}.setting-row span:first-child{font-size:21px;width:25px;text-align:center;color:var(--blue)}
+.chatview{position:absolute;inset:0;background:var(--chatbg);display:flex;flex-direction:column;z-index:3}
+.chatbar{height:58px;background:#fff;display:flex;align-items:center;padding:0 9px;gap:9px;flex-shrink:0}
+.back{font-size:28px;background:none;color:var(--blue);padding:0 5px}.chatbar .avatar{width:40px;height:40px;font-size:20px}.chatbar .who{flex:1;min-width:0}.chatbar .who strong{display:block;font-size:16px}.chatbar .who small{color:var(--muted);font-size:12px}
+.messages{flex:1;overflow:auto;padding:12px 9px;display:flex;flex-direction:column;gap:5px;background:linear-gradient(#d9e4e9,#dfe8ec)}
+.day{text-align:center;align-self:center;background:#b6c6cf;color:#fff;padding:4px 11px;border-radius:12px;font-size:11px;margin:7px 0}
+.bubble{max-width:83%;padding:7px 10px 5px;background:var(--in);border-radius:12px;align-self:flex-start;box-shadow:0 1px 1px #0001;font-size:16px;line-height:1.28;overflow-wrap:anywhere;white-space:pre-wrap}
+.bubble.out{align-self:flex-end;background:var(--out)}.bubble .author{font-size:12px;color:#3390c8;font-weight:650;margin-bottom:3px}.bubble .stamp{text-align:right;color:#8b969f;font-size:10px;margin:3px 0 0 16px}
+.bubble img{max-width:220px;max-height:220px;border-radius:8px;display:block}
+.composer{display:flex;align-items:flex-end;gap:7px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#f6f7f8;flex-shrink:0}
+.compose-icon{background:none;color:#7f8c96;font-size:23px;padding:8px 5px}.compose-input{background:#fff;border:1px solid #e5e8eb;border-radius:20px;min-height:40px;max-height:100px;flex:1;padding:9px 13px;outline:0;resize:none;font-size:16px}.send{width:40px;height:40px;border-radius:50%;background:var(--blue2);color:white;font-size:19px;flex-shrink:0}
+.overlay{position:absolute;inset:0;background:#0006;z-index:10;display:none;align-items:flex-end;justify-content:center}.sheet{width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:19px 17px calc(22px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:19px;margin:0 0 17px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid #dce1e5;border-radius:10px;padding:12px;font-size:16px;outline:none;background:white}.field textarea{min-height:75px;resize:vertical}
+.sheet-actions{display:flex;gap:9px;margin-top:18px}.primary,.secondary,.danger{border-radius:10px;padding:12px 14px;font-weight:600}.primary{background:var(--blue2);color:white;flex:1}.secondary{background:#edf1f4;color:#35414b}.danger{background:#fff0f0;color:#d64b4b}
+.small{font-size:12px;color:var(--muted);line-height:1.45}.avatar-preview{display:flex;align-items:center;gap:12px}.avatar-preview .avatar{width:62px;height:62px}
+.hidden{display:none!important}
+
+/* Telegram Fake dark iPhone skin */
+:root{--blue:#3288f5;--blue2:#3288f5;--bg:#000;--soft:#242426;--line:#303033;--text:#f7f7f7;--muted:#929296;--out:#681014;--in:#202022;--chatbg:#000}
+html,body{background:#000;color:#f5f5f5}
+#app{background:#000;color:#f5f5f5}
+.status{background:#000}
+.brandline{height:55px;display:flex;align-items:center;justify-content:center;background:#000;flex-shrink:0}
+.brandpill{background:#2f80ed;color:white;border-radius:25px;padding:9px 17px;font-size:16px;font-weight:750;letter-spacing:1px}
+.topbar{height:82px;background:#000;border:0;padding:0 17px;gap:12px}
+.topbar h1{color:#fff;text-align:center;font-size:20px}
+.editbtn{background:#171719;border:1px solid #353538;color:#fff;border-radius:30px;padding:12px 18px;font-size:17px;font-weight:600}
+.round-action{width:52px;height:52px;border-radius:50%;background:#171719;border:1px solid #39393d;color:white;font-size:27px}
+.compose-action{background:#8f1018;border-color:#bd2029}
+.searchwrap{background:#000;border:0;padding:8px 17px 18px}
+.searchbox{height:55px;border-radius:30px;background:#303033;color:#999;padding:0 18px;font-size:19px}
+.searchbox input{color:white;font-size:19px}
+.searchbox input::placeholder{color:#929296}
+.screen{background:#000}
+.row{min-height:126px;padding:13px 17px;border-bottom:1px solid #29292b;gap:15px}
+.avatar{width:78px;height:78px;background:#313135;font-size:32px}
+.rowname{font-size:19px;font-weight:700;color:#fff}
+.rowtime{font-size:14px;color:#929296}
+.rowpreview{font-size:16px;color:#929296;font-weight:550;margin-top:5px}
+.tabs{height:92px;background:#101012;border:1px solid #2b2b2e;border-radius:45px;margin:0 16px calc(13px + env(safe-area-inset-bottom));padding:0 5px;flex-shrink:0}
+.tab{font-size:13px;color:#f5f5f5;min-width:72px;font-weight:600;gap:4px}
+.tab .ico{font-size:29px;line-height:30px}
+.tab.active{background:#000;border-radius:40px;color:#b11a24;height:82px;justify-content:center;min-width:100px}
+.fab{bottom:120px;right:24px;background:#a81720;width:58px;height:58px}
+.empty{color:#929296}
+.page-title{color:white}
+.setting-row{color:white;border-color:#29292b}
+.chatview{background:#000}
+.chatbar{height:100px;background:#000;padding:0 17px;justify-content:space-between}
+.back{width:55px;height:55px;border-radius:50%;background:#171719;border:1px solid #353538;color:#fff;font-size:34px}
+.who-pill{background:#171719;border:1px solid #38383c;border-radius:38px;min-width:0;max-width:65%;padding:9px 25px;text-align:center;flex:1;margin:0 12px}
+.chatbar .who-pill strong{display:block;font-size:20px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatbar .who-pill small{display:block;color:#a21c25;font-size:14px;margin-top:2px}
+.profile-avatar{background:none;padding:0;border-radius:50%}
+.chatbar .avatar{width:58px;height:58px;border:2px solid #333}
+.pinned{height:83px;background:#1d1d1f;border:1px solid #39393b;border-radius:28px;margin:0 17px 8px;display:flex;align-items:center;padding:10px 14px;gap:12px;flex-shrink:0;color:white}
+.pinned b{font-size:16px;display:block}.pinned small{font-size:14px;color:#929296;display:block;margin-top:4px}
+.pinmark{font-size:25px;color:#aaa}.pinicon{margin-left:auto;font-size:25px;color:#ddd}
+.messages{background:#000;padding:13px 10px;gap:7px}
+.day{background:transparent;color:#fff;font-size:13px;font-weight:650}
+.bubble{background:#202022;color:#fff;border-radius:20px;font-size:17px;padding:10px 13px 7px;box-shadow:none}
+.bubble.out{background:#650f13;color:#fff}
+.bubble .stamp{color:#a9a0a0;font-size:11px}
+.bubble .author{color:#efb2b5}
+.composer{background:#000;padding:8px 12px calc(9px + env(safe-area-inset-bottom));gap:8px}
+.compose-icon{width:47px;height:47px;border-radius:50%;background:#171719;border:1px solid #39393d;color:white;font-size:25px}
+.compose-input{background:#171719;border:1px solid #38383c;border-radius:28px;color:white;min-height:48px;font-size:17px;padding:12px 16px}
+.compose-input::placeholder{color:#929296}
+.send{width:47px;height:47px;border-radius:50%;background:#8e1119}
+.overlay{background:#000a}
+.sheet{background:#19191b;color:#fff}
+.field input,.field textarea,.field select{background:#262629;color:#fff;border-color:#414145}
+.secondary{background:#303034;color:#fff}
+.small{color:#999}
+
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="status"></div>
+ <div class="brandline"><span class="brandpill">➤ TELEGRAM</span></div>
+ <header class="topbar" id="mainbar"><button class="editbtn" onclick="openSettings()">Изм.</button><h1 id="barTitle">Чаты</h1><button class="round-action" onclick="showSearch()" aria-label="Поиск">⊕</button><button class="round-action compose-action" onclick="openNewMenu()" aria-label="Новое сообщение">□</button></header>
+ <div class="searchwrap hidden" id="searchwrap"><div class="searchbox">⌕ <input id="search" placeholder="Поиск" oninput="render()"><button onclick="hideSearch()" style="background:none;color:#87939c">✕</button></div></div>
+ <main class="screen" id="mainScreen"></main>
+ <nav class="tabs" id="tabs">
+  <button class="tab" data-tab="contacts" onclick="tab('contacts')"><span class="ico">♙</span>Контакты</button>
+  <button class="tab" data-tab="calls" onclick="tab('calls')"><span class="ico">☎</span>Звонки</button>
+  <button class="tab active" data-tab="chats" onclick="tab('chats')"><span class="ico">▤</span>Чаты</button>
+  <button class="tab" data-tab="settings" onclick="tab('settings')"><span class="ico">⚙</span>Настройки</button>
+ </nav>
+ <button class="fab" id="fab" onclick="openNewMenu()">✎</button>
+ <section class="chatview hidden" id="chatview">
+  <div class="chatbar"><button class="back" onclick="closeChat()">‹</button><div class="who-pill"><strong id="chatName">Имя</strong><small id="chatStatus">был(а) недавно</small></div><button class="profile-avatar" onclick="editChat()"><span class="avatar" id="chatAvatar">👤</span></button></div>
+  <div class="pinned" id="pinned" onclick="editChat()"><span class="pinmark">▥</span><div><b id="pinTitle">Закреплённое сообщение</b><small id="pinText">Нажмите, чтобы добавить</small></div><span class="pinicon">⌖</span></div>
+  <div class="messages" id="messages"><div class="day">Сегодня</div></div>
+  <div class="composer"><button class="compose-icon" onclick="switchSender()" title="От чьего имени">⇄</button><button class="compose-icon" onclick="document.getElementById('photoFile').click()">＋</button><input id="photoFile" type="file" accept="image/*" class="hidden" onchange="attachPhoto(event)"><textarea id="msg" class="compose-input" rows="1" placeholder="Сообщение" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea><button class="send" onclick="send()">➤</button></div>
+ </section>
+ <div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+</div>
+<script>
+const STORE='tgfake_app_v2';
+let db=JSON.parse(localStorage.getItem(STORE)||'null')||{chats:[],contacts:[]},activeTab='chats',opened=null,sender='me';
+const el=id=>document.getElementById(id);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem(STORE,JSON.stringify(db))}
+function avatar(c){return c.photo?`<img src="${c.photo}">`:safe(c.emoji||'👤')}
+function last(c){return c.messages[c.messages.length-1]}
+function render(){
+ let q=(el('search').value||'').toLowerCase();
+ el('barTitle').textContent={chats:'Чаты',contacts:'Контакты',calls:'Звонки',settings:'Настройки'}[activeTab];
+ el('fab').classList.toggle('hidden',activeTab==='settings'||activeTab==='calls');
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+ if(activeTab==='chats'){
+  let cs=db.chats.filter(c=>c.name.toLowerCase().includes(q)).sort((a,b)=>(last(b)?.id||0)-(last(a)?.id||0));
+  el('mainScreen').innerHTML=cs.length?`<div class="chat-list">${cs.map(c=>{let m=last(c);return `<div class="row" onclick="openChat('${c.id}')"><div class="avatar">${avatar(c)}</div><div class="rowbody"><div class="rowtop"><div class="rowname">${safe(c.name)}</div><div class="rowtime">${m?safe(m.time):''}</div></div><div class="rowpreview">${m?safe((m.sender==='me'?'Вы: ':m.senderName+': ')+(m.text||'Фото')):'нет сообщений'}</div></div></div>`}).join('')}</div>`:`<div class="empty"><div class="plane">✈️</div><b>Пока нет чатов</b><br>Нажми на значок сообщения, чтобы начать общение</div>`;
+ }else if(activeTab==='contacts'){
+  let contacts=db.contacts.filter(c=>c.name.toLowerCase().includes(q));
+  el('mainScreen').innerHTML=`<div class="page-title">Контакты</div>${contacts.length?contacts.map(c=>`<div class="row" onclick="startContact('${c.id}')"><div class="avatar">${avatar(c)}</div><div class="rowbody"><div class="rowname">${safe(c.name)}</div><div class="rowpreview">был(а) недавно</div></div></div>`).join(''):'<div class="empty">Здесь пока нет контактов</div>'}`;
+ }else if(activeTab==='calls'){
+  el('mainScreen').innerHTML='<div class="page-title">Звонки</div><div class="empty">История звонков пока пуста</div>';
+ }else{
+  el('mainScreen').innerHTML=`<div class="page-title">Настройки</div><div class="setting-row" onclick="profileSheet()"><span>♙</span>Мой профиль</div><div class="setting-row" onclick="newChat()"><span>✎</span>Создать чат</div><div class="setting-row" onclick="newGroup()"><span>👥</span>Создать группу</div><div class="setting-row" onclick="if(confirm('Удалить все чаты и контакты?')){db={chats:[],contacts:[]};persist();render()}"><span>⌫</span>Очистить все данные</div><p class="small" style="padding:16px">Telegram Fake — симулятор переписок. Сообщения не отправляются в настоящий Telegram и хранятся только в этом браузере.</p>`;
+ }
+}
+function tab(t){activeTab=t;el('searchwrap').classList.add('hidden');render()}
+function showSearch(){el('searchwrap').classList.remove('hidden');el('search').focus()}
+function hideSearch(){el('searchwrap').classList.add('hidden');el('search').value='';render()}
+function sheet(html){el('sheet').innerHTML=html;el('overlay').style.display='flex'}
+function closeSheet(){el('overlay').style.display='none'}
+function openNewMenu(){sheet(`<h2>Новое сообщение</h2><div class="setting-row" onclick="closeSheet();newChat()"><span>♙</span>Новый личный чат</div><div class="setting-row" onclick="closeSheet();newGroup()"><span>👥</span>Новая группа</div><div class="setting-row" onclick="closeSheet();newContact()"><span>＋</span>Создать контакт</div><div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Отмена</button></div>`)}
+function newContact(){sheet(`<h2>Новый контакт</h2><div class="field"><label>Имя</label><input id="nName" placeholder="Имя контакта"></div><div class="field"><label>Фамилия (необязательно)</label><input id="nSurname" placeholder="Фамилия"></div><div class="field"><label>Телефон (необязательно)</label><input id="nPhone" placeholder="+7"></div><div class="field"><label>Аватар — эмодзи</label><input id="nEmoji" value="👤"></div><div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Отмена</button><button class="primary" onclick="saveContact()">Создать</button></div>`)}
+function saveContact(){let n=el('nName').value.trim();if(!n)return alert('Введи имя');let c={id:Date.now().toString(),name:(n+' '+el('nSurname').value.trim()).trim(),emoji:el('nEmoji').value||'👤',phone:el('nPhone').value};db.contacts.push(c);persist();closeSheet();activeTab='contacts';render()}
+function newChat(){sheet(`<h2>Новый чат</h2><div class="field"><label>Имя собеседника</label><input id="cName" placeholder="Например, Аня"></div><div class="field"><label>Аватар — эмодзи</label><input id="cEmoji" value="👤"></div><div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Отмена</button><button class="primary" onclick="createChat()">Создать</button></div>`)}
+function createChat(){let n=el('cName').value.trim();if(!n)return alert('Введи имя');let c={id:Date.now().toString(),name:n,emoji:el('cEmoji').value||'👤',type:'private',members:[n],messages:[]};db.chats.push(c);db.contacts.push({id:c.id,name:n,emoji:c.emoji});persist();closeSheet();activeTab='chats';render();openChat(c.id)}
+function newGroup(){sheet(`<h2>Новая группа</h2><div class="field"><label>Название группы</label><input id="gName" placeholder="Название"></div><div class="field"><label>Участники через запятую</label><input id="gMembers" placeholder="Аня, Маша, Дима"></div><div class="field"><label>Аватар — эмодзи</label><input id="gEmoji" value="👥"></div><div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Отмена</button><button class="primary" onclick="createGroup()">Создать</button></div>`)}
+function createGroup(){let n=el('gName').value.trim();if(!n)return alert('Введи название');let members=el('gMembers').value.split(',').map(x=>x.trim()).filter(Boolean);let c={id:Date.now().toString(),name:n,emoji:el('gEmoji').value||'👥',type:'group',members,messages:[]};db.chats.push(c);persist();closeSheet();activeTab='chats';render();openChat(c.id)}
+function startContact(id){let p=db.contacts.find(x=>x.id===id);if(!p)return;let c=db.chats.find(x=>x.id===id);if(!c){c={id:p.id,name:p.name,emoji:p.emoji||'👤',type:'private',members:[p.name],messages:[]};db.chats.push(c);persist()}activeTab='chats';render();openChat(c.id)}
+function openChat(id){opened=db.chats.find(c=>c.id===id);if(!opened)return;sender='me';el('chatview').classList.remove('hidden');el('chatAvatar').innerHTML=avatar(opened);el('chatName').textContent=opened.name;el('chatStatus').textContent=opened.type==='group'?(opened.members.length+' участников'):'в сети';el('pinText').textContent=opened.pinned||'Нажмите, чтобы добавить';renderMessages()}
+function closeChat(){el('chatview').classList.add('hidden');opened=null;render()}
+function renderMessages(){el('messages').innerHTML='<div class="day">Сегодня</div>'+opened.messages.map(m=>`<div class="bubble ${m.sender==='me'?'out':''}">${m.sender!=='me'?`<div class="author">${safe(m.senderName)}</div>`:''}${m.photo?`<img src="${m.photo}">`:safe(m.text)}<div class="stamp">${safe(m.time)} ${m.sender==='me'?'✓✓':''}</div></div>`).join('');el('messages').scrollTop=el('messages').scrollHeight}
+function timeNow(){return new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function send(){let text=el('msg').value.trim();if(!text||!opened)return;let senderName=sender==='me'?'Вы':sender;opened.messages.push({id:Date.now(),sender:sender==='me'?'me':'other',senderName,text,time:timeNow()});el('msg').value='';persist();renderMessages();render()}
+function switchSender(){let people=['me',...(opened.type==='group'&&opened.members.length?opened.members:[opened.name])];sheet(`<h2>От чьего имени отправить?</h2>${people.map(p=>`<div class="setting-row" onclick="sender=${JSON.stringify(p)};closeSheet();el('msg').placeholder=${JSON.stringify(p==='me'?'Сообщение':'Сообщение от '+p)}"><span>${p==='me'?'●':'○'}</span>${p==='me'?'Вы':safe(p)}</div>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Закрыть</button></div>`)}
+function attachPhoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{opened.messages.push({id:Date.now(),sender:sender==='me'?'me':'other',senderName:sender==='me'?'Вы':sender,photo:r.result,time:timeNow()});persist();renderMessages();render()};r.readAsDataURL(f);e.target.value=''}
+function editChat(){sheet(`<h2>Информация о чате</h2><div class="field"><label>Название</label><input id="eName" value="${safe(opened.name)}"></div><div class="field"><label>Аватар — эмодзи</label><input id="eEmoji" value="${safe(opened.emoji||'👤')}"></div><div class="field"><label>Участники группы через запятую</label><input id="eMembers" value="${safe((opened.members||[]).join(', '))}"></div><div class="field"><label>Закреплённое сообщение</label><input id="ePinned" value="${safe(opened.pinned||'')}" placeholder="Например: Фотография"></div><div class="sheet-actions"><button class="danger" onclick="removeChat()">Удалить чат</button><button class="primary" onclick="saveChatEdit()">Сохранить</button></div>`)}
+function saveChatEdit(){opened.name=el('eName').value.trim()||opened.name;opened.emoji=el('eEmoji').value||'👤';opened.members=el('eMembers').value.split(',').map(x=>x.trim()).filter(Boolean);opened.pinned=el('ePinned').value.trim();persist();closeSheet();openChat(opened.id);render()}
+function removeChat(){if(confirm('Удалить чат?')){db.chats=db.chats.filter(c=>c.id!==opened.id);persist();closeSheet();closeChat()}}
+function profileSheet(){sheet(`<h2>Мой профиль</h2><p class="small">Это локальный профиль внутри симулятора.</p><div class="field"><label>Имя</label><input placeholder="Ваше имя"></div><div class="field"><label>О себе</label><textarea placeholder="Описание"></textarea></div><div class="sheet-actions"><button class="primary" onclick="closeSheet()">Готово</button></div>`)}
+render();
+</script>
+</body></html>
